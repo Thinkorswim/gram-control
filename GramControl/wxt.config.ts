@@ -31,7 +31,17 @@ export default defineConfig({
         browser_specific_settings: {
           gecko: {
             id: "{7c32141b-11fc-4628-84dc-f44756a9476f}",
+            // Nothing leaves the browser except requests to Instagram itself,
+            // made from the page with the user's own session. AMO requires
+            // this declaration; once used, every later version must keep it.
+            data_collection_permissions: {
+              required: ["none"],
+            },
           },
+          // Marks the add-on as compatible with Firefox for Android on AMO
+          // (the id above carries over). AMO then locks its own Android
+          // compatibility setting to this manifest.
+          gecko_android: {},
         },
       };
     }

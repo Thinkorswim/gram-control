@@ -1,5 +1,6 @@
 import { Settings } from './models/Settings';
 import { translations, selectors, matchesTranslation } from '../translations/instagram';
+import { createStoryRow } from '../stories';
 
 export default defineContentScript({
   matches: ['*://*.instagram.com/*'],
@@ -13,6 +14,12 @@ export default defineContentScript({
     const STORY_TRAY_HIDE_STYLE_ID = 'gram-control-hide-story-tray-suggestions';
     const EXPLORE_HIDDEN_ATTR = 'data-gram-control-hidden';
     const SEARCH_COLLAPSED_ATTR = 'data-gram-control-collapsed';
+    // storage.local: the Following feed had no story tray last time
+    const STORY_ROW_NEEDED_KEY = 'storyRowNeeded';
+    // storage.local, testing aid: hide Instagram's tray and always show ours
+    const STORY_ROW_FORCE_KEY = 'forceStoryRow';
+    let storyRow: ReturnType<typeof createStoryRow> | null = null;
+    const syncStoryRow = () => storyRow?.sync();
 
     // Load settings by requesting from the background script
     const loadCurrentSettings = async (): Promise<Settings> => {
@@ -566,6 +573,26 @@ export default defineContentScript({
       // Load settings first
       settings = await loadCurrentSettings();
 
+      // Our own story row for Following feeds that come without one
+      let storyFlags: Record<string, unknown> = {};
+      try {
+        storyFlags = await browser.storage.local.get([STORY_ROW_NEEDED_KEY, STORY_ROW_FORCE_KEY]);
+      } catch (error) {
+        console.error('Error loading story row state:', error);
+      }
+      storyRow = createStoryRow({
+        ctx,
+        isEnabled: () => !!settings?.recommendationsDisabled && !settings.hideStoriesOnMainPage,
+        remembered: storyFlags[STORY_ROW_NEEDED_KEY] === true,
+        forced: storyFlags[STORY_ROW_FORCE_KEY] === true,
+        remember: (needed) => {
+          const op = needed
+            ? browser.storage.local.set({ [STORY_ROW_NEEDED_KEY]: true })
+            : browser.storage.local.remove(STORY_ROW_NEEDED_KEY);
+          op.catch((error) => console.error('Error saving story row state:', error));
+        },
+      });
+
       const interceptNavigation = () => {
         const redirectIfNeeded = () => {
           if (!settings?.recommendationsDisabled) return;
@@ -606,6 +633,7 @@ export default defineContentScript({
         removeSuggestedForYouOnMainPage();
         applyStoryTraySuggestionStyle();
         hideMainPageStories();
+        syncStoryRow();
         waitForSuggestedFriendsAndRemove();
         removeStaticComments();
         waitForCommentIconsAndRemove();
@@ -622,6 +650,7 @@ export default defineContentScript({
       // Listen for URL changes (for single-page app navigation)
       let currentUrl = location.href;
       const urlChangeObserver = new MutationObserver(() => {
+        syncStoryRow();
         if (location.href !== currentUrl) {
           currentUrl = location.href;
           waitForPopupCommentsAndRemove();
@@ -692,7 +721,9 @@ export default defineContentScript({
     // Listen for settings changes from the popup
     browser.storage.onChanged.addListener(async (changes, areaName) => {
       if (areaName === 'sync' && changes.settings) {
-        settings = Settings.fromJSON(changes.settings.newValue);
+        settings = Settings.fromJSON(
+          changes.settings.newValue as Parameters<typeof Settings.fromJSON>[0]
+        );
         
         // Re-run all the removal functions when settings change
         const removeElements = () => {
@@ -702,6 +733,7 @@ export default defineContentScript({
           removeSuggestedForYouOnMainPage();
           applyStoryTraySuggestionStyle();
           hideMainPageStories();
+          syncStoryRow();
           waitForSuggestedFriendsAndRemove();
           removeStaticComments();
           waitForCommentIconsAndRemove();

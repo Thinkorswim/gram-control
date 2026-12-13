@@ -49,7 +49,15 @@ export default defineBackground(() => {
         currentWindow: true,
       });
       if (tabs[0]) {
-        await browser.action.openPopup();
+        // MV2 Firefox exposes browserAction rather than action, and Firefox
+        // for Android can't open the popup from code. Opening it is only a
+        // welcome nicety, so never let it fail the install handler.
+        try {
+          const action = browser.action ?? browser.browserAction;
+          await action?.openPopup?.();
+        } catch {
+          // Not supported here; the user can open the popup themselves.
+        }
       }
     }
   });

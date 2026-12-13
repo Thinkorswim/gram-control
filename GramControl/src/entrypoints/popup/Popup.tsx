@@ -48,7 +48,11 @@ function Popup() {
     }
   };
 
-  document.body.classList.add("w-[300px]");
+  // Desktop popups size themselves to the body, so pin it to 300px there.
+  // Firefox for Android opens the popup as a full-screen page instead, where
+  // a fixed width leaves an empty strip, so let it fill the screen.
+  const isAndroid = navigator.userAgent.includes("Android");
+  document.body.classList.add(isAndroid ? "w-full" : "w-[300px]");
   document.body.classList.add("bg-white");
 
   return (
