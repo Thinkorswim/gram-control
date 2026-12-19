@@ -44,6 +44,9 @@ toggles:
   reels:
     label: "Disable Reels Page"
     tooltip: "Disable access the Reels page"
+  reelsFeed:
+    label: "Disable Reels Scrolling"
+    tooltip: "Open reels one at a time instead of in the endless Reels feed"
   suggestedFriends:
     label: "Disable Suggested Friends"
     tooltip: "Hide suggested friends sections"

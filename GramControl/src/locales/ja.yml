@@ -40,6 +40,9 @@ toggles:
   reels:
     label: "リールページを無効化"
     tooltip: "リールページへのアクセスを無効化します"
+  reelsFeed:
+    label: "リールのスクロールを無効化"
+    tooltip: "終わりのないリールフィードではなく、リールを1本ずつ開きます"
   suggestedFriends:
     label: "おすすめの友達を無効化"
     tooltip: "おすすめの友達セクションを非表示にします"

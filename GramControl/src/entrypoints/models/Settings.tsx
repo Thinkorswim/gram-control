@@ -7,6 +7,7 @@ export class Settings {
     public suggestedFriendsDisabled: boolean = true,
     public commentsDisabled: boolean = true,
     public hideStoriesOnMainPage: boolean = false,
+    public reelsFeedDisabled: boolean = false,
   ) {}
 
   toJSON(): {
@@ -16,6 +17,7 @@ export class Settings {
     suggestedFriendsDisabled: boolean;
     commentsDisabled: boolean;
     hideStoriesOnMainPage: boolean;
+    reelsFeedDisabled: boolean;
    } {
     return {
         recommendationsDisabled: this.recommendationsDisabled,
@@ -24,6 +26,7 @@ export class Settings {
         suggestedFriendsDisabled: this.suggestedFriendsDisabled,
         commentsDisabled: this.commentsDisabled,
         hideStoriesOnMainPage: this.hideStoriesOnMainPage,
+        reelsFeedDisabled: this.reelsFeedDisabled,
     };
   }
 
@@ -34,6 +37,7 @@ export class Settings {
     suggestedFriendsDisabled: boolean;
     commentsDisabled: boolean;
     hideStoriesOnMainPage: boolean;
+    reelsFeedDisabled: boolean;
    }): Settings {
     return new Settings(
         json.recommendationsDisabled,
@@ -42,6 +46,7 @@ export class Settings {
         json.suggestedFriendsDisabled,
         json.commentsDisabled,
         json.hideStoriesOnMainPage,
+        json.reelsFeedDisabled,
     );
   }
 }

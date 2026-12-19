@@ -40,6 +40,9 @@ toggles:
   reels:
     label: "Reels-Seite deaktivieren"
     tooltip: "Zugriff auf die Reels-Seite deaktivieren"
+  reelsFeed:
+    label: "Reels-Scrollen deaktivieren"
+    tooltip: "Reels einzeln öffnen statt im endlosen Reels-Feed"
   suggestedFriends:
     label: "Freundesvorschläge deaktivieren"
     tooltip: "Bereiche mit Freundesvorschlägen ausblenden"

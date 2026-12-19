@@ -16,6 +16,7 @@ const ROW_KEYS: { key: SettingKey; i18nGroup: string }[] = [
   { key: "recommendationsDisabled", i18nGroup: "recommendations" },
   { key: "explorePageDisabled", i18nGroup: "explore" },
   { key: "reelsPageDisabled", i18nGroup: "reels" },
+  { key: "reelsFeedDisabled", i18nGroup: "reelsFeed" },
   { key: "suggestedFriendsDisabled", i18nGroup: "suggestedFriends" },
   { key: "commentsDisabled", i18nGroup: "comments" },
   { key: "hideStoriesOnMainPage", i18nGroup: "hideStories" },

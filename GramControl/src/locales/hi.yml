@@ -40,6 +40,9 @@ toggles:
   reels:
     label: "Reels पेज बंद करें"
     tooltip: "Reels पेज तक पहुँच बंद करें"
+  reelsFeed:
+    label: "Reels स्क्रॉलिंग बंद करें"
+    tooltip: "अंतहीन Reels फ़ीड के बजाय एक बार में एक ही रील खोलें"
   suggestedFriends:
     label: "सुझाए गए दोस्त बंद करें"
     tooltip: "सुझाए गए दोस्तों के अनुभाग छिपाएँ"

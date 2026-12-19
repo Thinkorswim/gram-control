@@ -40,6 +40,9 @@ toggles:
   reels:
     label: "Reels sayfasını devre dışı bırak"
     tooltip: "Reels sayfasına erişimi devre dışı bırakır"
+  reelsFeed:
+    label: "Reels kaydırmayı devre dışı bırak"
+    tooltip: "Reels videolarını sonsuz akış yerine tek tek açar"
   suggestedFriends:
     label: "Önerilen arkadaşları devre dışı bırak"
     tooltip: "Önerilen arkadaşlar bölümlerini gizler"

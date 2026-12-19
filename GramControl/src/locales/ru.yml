@@ -40,6 +40,9 @@ toggles:
   reels:
     label: "Отключить раздел Reels"
     tooltip: "Запретить доступ к разделу Reels"
+  reelsFeed:
+    label: "Отключить прокрутку Reels"
+    tooltip: "Открывать видео Reels по одному, без бесконечной ленты"
   suggestedFriends:
     label: "Отключить рекомендуемых друзей"
     tooltip: "Скрыть блоки с рекомендуемыми друзьями"

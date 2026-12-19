@@ -40,6 +40,9 @@ toggles:
   reels:
     label: "Desativar a página de Reels"
     tooltip: "Desativa o acesso à página de Reels"
+  reelsFeed:
+    label: "Desativar a rolagem de Reels"
+    tooltip: "Abre os reels um de cada vez em vez de no feed infinito de Reels"
   suggestedFriends:
     label: "Desativar amigos sugeridos"
     tooltip: "Oculta as seções de amigos sugeridos"

@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS = {
   suggestedFriendsDisabled: true,
   commentsDisabled: false,
   hideStoriesOnMainPage: false,
+  reelsFeedDisabled: false,
 };
 
 const SETTING_FIELDS = Object.keys(DEFAULT_SETTINGS) as Array<

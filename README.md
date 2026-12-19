@@ -8,6 +8,7 @@ GramControl removes the unnecessary distractions of Instagram and lets you, once
 Currently we support the following customizable options with more to come:
 
 - Hides Instagram Explore and Reels links
+- Opens reels one at a time, without the endless Reels feed
 - Hides suggested posts and recommendations from your feed
 - Hides comments from posts
 - Hides suggested friends sections
