@@ -40,6 +40,9 @@ toggles:
   reels:
     label: "Nonaktifkan halaman Reels"
     tooltip: "Nonaktifkan akses ke halaman Reels"
+  reelsFeed:
+    label: "Nonaktifkan gulir Reels"
+    tooltip: "Buka Reels satu per satu, bukan di feed Reels tanpa akhir"
   suggestedFriends:
     label: "Nonaktifkan saran teman"
     tooltip: "Sembunyikan bagian saran teman"

@@ -21,6 +21,17 @@ export default defineContentScript({
     let storyRow: ReturnType<typeof createStoryRow> | null = null;
     const syncStoryRow = () => storyRow?.sync();
 
+    // The endless Reels feed lives at /reels/ and /reels/<id>/. Longer paths such
+    // as /reels/audio/<id>/ are ordinary grids.
+    const reelsFeedMatch = () => location.pathname.match(/^\/reels(?:\/([\w-]+))?\/?$/);
+    // sessionStorage: the last reel we took out of the feed, to detect a loop
+    const REEL_REDIRECT_KEY = 'gramControlReelRedirect';
+    // Instagram swaps /reels/ for /reels/<id>/ as soon as the feed renders, which
+    // can happen before our settings arrive, so note the landing page right away
+    let landedOnReelsFeed = location.pathname.replace(/\/+$/, '') === '/reels';
+    // The feed URL we are already navigating away from
+    let leavingReelsUrl: string | null = null;
+
     // Load settings by requesting from the background script
     const loadCurrentSettings = async (): Promise<Settings> => {
       try {
@@ -174,8 +185,51 @@ export default defineContentScript({
       hideExploreElement(node);
     };
 
+    // If Instagram sends the single page straight back to the feed, give up after
+    // a few tries rather than reloading forever
+    const isReelRedirectLoop = (id: string) => {
+      let last: { id?: string; at?: number; count?: number } = {};
+      try {
+        last = JSON.parse(sessionStorage.getItem(REEL_REDIRECT_KEY) || '{}') ?? {};
+      } catch {
+        // Unreadable entry; start over
+      }
+      const recent = last.id === id && Date.now() - (last.at ?? 0) < 10000;
+      const count = recent ? (last.count ?? 0) + 1 : 1;
+      if (count > 3) return true;
+      try {
+        sessionStorage.setItem(REEL_REDIRECT_KEY, JSON.stringify({ id, at: Date.now(), count }));
+      } catch {
+        return true; // Can't detect a loop, so don't risk one
+      }
+      return false;
+    };
+
+    // Swap the endless feed for the single page of the reel that was opened.
+    // The bare feed has no chosen reel, so it goes to the home page.
+    const leaveReelsFeed = () => {
+      const match = reelsFeedMatch();
+      if (!match) {
+        landedOnReelsFeed = false;
+        leavingReelsUrl = null;
+        return;
+      }
+      // Navigating again would restart the pending navigation
+      if (!settings?.reelsFeedDisabled || leavingReelsUrl) return;
+      leavingReelsUrl = location.href;
+
+      const id = match[1];
+      if (!id || landedOnReelsFeed) {
+        location.replace(settings.recommendationsDisabled ? '/?variant=following' : '/');
+      } else if (!isReelRedirectLoop(id)) {
+        // Not /reel/<id>/: signed in, Instagram redirects that back to the feed
+        location.replace(`/p/${id}/`);
+      }
+    };
+
     const removeReelsPageLink = () => {
-      if (!settings?.reelsPageDisabled) return;
+      // Without the feed the link has nowhere to go
+      if (!settings?.reelsPageDisabled && !settings?.reelsFeedDisabled) return;
 
       // Single query for all language variations (much more efficient)
       const reelsSvg = document.querySelector(selectors.reels);
@@ -572,6 +626,7 @@ export default defineContentScript({
     const initializeRemoval = async () => {
       // Load settings first
       settings = await loadCurrentSettings();
+      leaveReelsFeed();
 
       // Our own story row for Following feeds that come without one
       let storyFlags: Record<string, unknown> = {};
@@ -651,6 +706,7 @@ export default defineContentScript({
       let currentUrl = location.href;
       const urlChangeObserver = new MutationObserver(() => {
         syncStoryRow();
+        leaveReelsFeed();
         if (location.href !== currentUrl) {
           currentUrl = location.href;
           waitForPopupCommentsAndRemove();
@@ -674,7 +730,7 @@ export default defineContentScript({
                 const element = node as Element;
                 // Check if the added node contains our target elements (using pre-built selectors)
                 const hasExplore = settings?.explorePageDisabled && element.querySelector?.(selectors.explore);
-                const hasReels = settings?.reelsPageDisabled && element.querySelector?.(selectors.reels);
+                const hasReels = (settings?.reelsPageDisabled || settings?.reelsFeedDisabled) && element.querySelector?.(selectors.reels);
                 
                 if (hasExplore ||
                   hasReels ||
@@ -725,6 +781,8 @@ export default defineContentScript({
           changes.settings.newValue as Parameters<typeof Settings.fromJSON>[0]
         );
         
+        leaveReelsFeed();
+
         // Re-run all the removal functions when settings change
         const removeElements = () => {
           removeExplorePageLink();
