@@ -7,7 +7,7 @@ export class Settings {
     public suggestedFriendsDisabled: boolean = true,
     public commentsDisabled: boolean = true,
     public hideStoriesOnMainPage: boolean = false,
-    public reelsFeedDisabled: boolean = false,
+    public reelsFeedDisabled: boolean = true,
   ) {}
 
   toJSON(): {

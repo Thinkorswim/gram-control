@@ -1,6 +1,7 @@
 import { Settings } from './models/Settings';
 import { translations, selectors, matchesTranslation } from '../translations/instagram';
 import { createStoryRow } from '../stories';
+import { blockFeedReelClicks } from '../lib/feed-reels';
 
 export default defineContentScript({
   matches: ['*://*.instagram.com/*'],
@@ -770,6 +771,8 @@ export default defineContentScript({
         homeLinksObserverActive = false;
       });
     };
+
+    ctx.onInvalidated(blockFeedReelClicks(() => !!settings?.reelsFeedDisabled));
 
     // Initialize the removal logic
     initializeRemoval();
