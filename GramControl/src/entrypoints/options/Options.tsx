@@ -182,7 +182,7 @@ function Options() {
               <Button
                 className="ml-3 rounded-lg"
                 onClick={() => {
-                  window.open("https://discord.gg/SvTsqKwsgN", "_blank");
+                  window.open("https://discord.gg/SvTsqKwsgN", "_blank", "noopener");
                 }}
               >
                 {" "}
@@ -190,7 +190,7 @@ function Options() {
                   height="20"
                   width="20"
                   className=" color-white"
-                  src="https://cdn.simpleicons.org/discord/ffffff"
+                  src="/images/discord.svg"
                 />{" "}
                 Discord{" "}
               </Button>

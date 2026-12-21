@@ -125,7 +125,7 @@ function Popup() {
               <Button
                 className="rounded-lg px-2 bg-primary hover:bg-primary/70"
                 onClick={() => {
-                  window.open("https://discord.gg/SvTsqKwsgN", "_blank");
+                  window.open("https://discord.gg/SvTsqKwsgN", "_blank", "noopener");
                 }}
               >
                 {" "}
@@ -133,7 +133,7 @@ function Popup() {
                   height="16"
                   width="16"
                   className=" color-white"
-                  src="https://cdn.simpleicons.org/discord/ffffff"
+                  src="/images/discord.svg"
                 />{" "}
                 Discord{" "}
               </Button>
